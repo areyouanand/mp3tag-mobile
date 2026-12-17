@@ -64,6 +64,7 @@ jobs:
           path: |
             ${{ steps.version.outputs.apk_arm64 }}
             ${{ steps.version.outputs.apk_x86_64 }}
+          retention-days: 7
 
       - name: Publish versioned GitHub Release (${{ steps.version.outputs.tag }})
         env:
