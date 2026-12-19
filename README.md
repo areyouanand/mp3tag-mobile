@@ -26,7 +26,7 @@ Windows, built with Kotlin, Jetpack Compose, and **Material 3 Expressive**.
 | Beta (prerelease) | v0.8.1-beta | [v0.8.1-beta](https://github.com/areyouanand/mp3tag-mobile/releases/tag/v0.8.1-beta) |
 | All releases | | [releases](https://github.com/areyouanand/mp3tag-mobile/releases) |
 
-Install the APK that matches your device from a release's **Assets** — `arm64-v8a` for phones and DAPs (almost always this one) and `x86_64` only for Android emulators. Beta builds may still have bugs.
+Install the APK that matches your device from a release's **Assets** — `arm64-v8a` for phones and DAPs (almost always this one) and the universal APK for other supported devices. Beta builds may still have bugs.
 
 ## Current status — v0.8.1
 
