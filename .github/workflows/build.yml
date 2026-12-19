@@ -35,13 +35,11 @@ jobs:
           fi
           APK_NAME="mp3tag-mobile-${TAG_NAME}-debug.apk"
           APK_ARM64="mp3tag-mobile-${TAG_NAME}-arm64-v8a-debug.apk"
-          APK_X86_64="mp3tag-mobile-${TAG_NAME}-x86_64-debug.apk"
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           echo "apk_arm64=${APK_ARM64}" >> "$GITHUB_OUTPUT"
-          echo "apk_x86_64=${APK_X86_64}" >> "$GITHUB_OUTPUT"
           echo "build_base=mp3tag-mobile-v${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "is_beta=${IS_BETA}" >> "$GITHUB_OUTPUT"
 
@@ -54,8 +52,8 @@ jobs:
       - name: Prepare versioned APKs
         run: |
           cp "app/build/outputs/apk/debug/${{ steps.version.outputs.build_base }}-arm64-v8a-debug.apk" "${{ steps.version.outputs.apk_arm64 }}"
-          cp "app/build/outputs/apk/debug/${{ steps.version.outputs.build_base }}-x86_64-debug.apk" "${{ steps.version.outputs.apk_x86_64 }}"
-          ls -lh "${{ steps.version.outputs.apk_arm64 }}" "${{ steps.version.outputs.apk_x86_64 }}"
+          cp "app/build/outputs/apk/debug/${{ steps.version.outputs.build_base }}-universal-debug.apk" "${{ steps.version.outputs.apk_name }}"
+          ls -lh "${{ steps.version.outputs.apk_arm64 }}" "${{ steps.version.outputs.apk_name }}"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -63,7 +61,7 @@ jobs:
           name: mp3tag-mobile-${{ steps.version.outputs.tag }}-debug
           path: |
             ${{ steps.version.outputs.apk_arm64 }}
-            ${{ steps.version.outputs.apk_x86_64 }}
+            ${{ steps.version.outputs.apk_name }}
           retention-days: 7
 
       - name: Publish versioned GitHub Release (${{ steps.version.outputs.tag }})
@@ -72,12 +70,12 @@ jobs:
         run: |
           TAG="${{ steps.version.outputs.tag }}"
           APK_ARM64="${{ steps.version.outputs.apk_arm64 }}"
-          APK_X86_64="${{ steps.version.outputs.apk_x86_64 }}"
+          APK_UNIVERSAL="${{ steps.version.outputs.apk_name }}"
           TITLE="MP3Tag Mobile ${TAG} (build ${{ steps.version.outputs.version_code }})"
           NOTES="Release **${TAG}** (versionCode ${{ steps.version.outputs.version_code }}).
 
           - **arm64-v8a APK**: \`${APK_ARM64}\` — for phones and DAPs (install this one)
-          - **x86_64 APK**: \`${APK_X86_64}\` — for Android emulators
+          - **Universal APK**: \`${APK_UNIVERSAL}\` — for all supported devices
           - **Commit**: ${{ github.sha }}
 
           Download the APK that matches your device (almost certainly arm64-v8a) and open it to install or update."
@@ -89,10 +87,10 @@ jobs:
           fi
 
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${APK_ARM64}" "${APK_X86_64}" --clobber
+            gh release upload "${TAG}" "${APK_ARM64}" "${APK_UNIVERSAL}" --clobber
             gh release edit "${TAG}" --title "${TITLE}" --notes "${NOTES}" ${RELEASE_FLAGS}
           else
-            gh release create "${TAG}" "${APK_ARM64}" "${APK_X86_64}" \
+            gh release create "${TAG}" "${APK_ARM64}" "${APK_UNIVERSAL}" \
               --target "${{ github.sha }}" \
               --title "${TITLE}" \
               --notes "${NOTES}" \

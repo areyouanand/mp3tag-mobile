@@ -19,13 +19,13 @@ android {
     }
 
     // Per-ABI APKs: the FFmpeg .so is large, and a device only ever needs its own ABI.
-    // CI attaches both files to the release (arm64 for phones/DAPs, x86_64 for emulators).
+    // CI ships ARM64 plus a universal build containing both FFmpeg libraries.
     splits {
         abi {
             isEnable = true
             reset()
             include("arm64-v8a", "x86_64")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
@@ -84,4 +84,19 @@ dependencies {
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+}
+
+// Keep the full native library set in the universal APK. Publish only one
+// architecture-specific APK, even when more ABIs are available for testing.
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            if (output.filters.any {
+                    it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI &&
+                        it.identifier != "arm64-v8a"
+                }) {
+                output.enabled.set(false)
+            }
+        }
+    }
 }
